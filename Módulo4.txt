@@ -1,0 +1,94 @@
+Comandos usados practica 1
+============================================
+(Servidor HTTP – Apache)
+
+sudo dnf update -y
+sudo dnf install httpd -y
+sudo systemctl start httpd
+sudo systemctl enable httpd
+sudo firewall-cmd --permanent --add-service=http
+sudo firewall-cmd --reload
+
+# Crear website 1 (Hola Mundo)
+sudo mkdir -p /var/www/hola
+echo "<h1>Hola Mundo</h1>" | sudo tee /var/www/hola/index.html
+
+# Crear host virtual puerto 80
+sudo nano /etc/httpd/conf.d/hola.conf
+
+<VirtualHost *:80>
+    DocumentRoot /var/www/hola
+</VirtualHost>
+
+sudo systemctl restart httpd
+
+# Crear website 2 (Datos personales)
+sudo mkdir -p /var/www/datos
+echo "<h1>Nombre: Aderlin Torrez Medina</h1>
+<h2>Matricula: TU_MATRICULA</h2>
+<h2>Materia: TU_MATERIA</h2>" | sudo tee /var/www/datos/index.html
+
+# Crear host virtual puerto 8080
+sudo nano /etc/httpd/conf.d/datos.conf
+
+Listen 8080
+
+<VirtualHost *:8080>
+    DocumentRoot /var/www/datos
+</VirtualHost>
+
+sudo firewall-cmd --permanent --add-port=8080/tcp
+sudo firewall-cmd --reload
+sudo systemctl restart httpd
+
+
+
+
+Comandos usados practica 2
+============================================
+(Servidor de correos – Postfix)
+
+sudo dnf update -y
+sudo dnf install postfix -y
+sudo systemctl start postfix
+sudo systemctl enable postfix
+sudo firewall-cmd --permanent --add-service=smtp
+sudo firewall-cmd --reload
+
+# Instalar herramienta para enviar correo
+sudo dnf install mailx -y
+
+# Enviar correo al maestro
+echo "Nombre: Aderlin Torrez Medina
+Matricula: TU_MATRICULA" | mail -s "MambruSeFueALaGuerra" os3conadrian@gmail.com
+
+# Verificar cola de correos
+mailq
+
+sudo systemctl restart postfix
+
+
+
+
+Comandos usados practica 3
+============================================
+(Servidor de Impresion – CUPS)
+
+sudo dnf update -y
+sudo dnf install cups -y
+sudo dnf install cups-pdf -y
+sudo systemctl start cups
+sudo systemctl enable cups
+sudo firewall-cmd --permanent --add-service=ipp
+sudo firewall-cmd --permanent --add-service=ipp-client
+sudo firewall-cmd --reload
+
+# Ver impresora PDF
+lpstat -t
+
+# Ver documentos impresos
+ls /var/spool/cups-pdf/ANONYMOUS
+
+# Borrar pruebas
+sudo rm -f /var/spool/cups-pdf/ANONYMOUS/*.pdf
+cancel -a
